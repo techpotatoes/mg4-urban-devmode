@@ -116,6 +116,16 @@ Sanity check: SQLite database, table `CODEBOOK(ID, CODE)`, exactly 1000 rows, ~4
 - No MG/SAIC files are distributed in this repository — owners extract the
   codebook from their own car.
 
+## Support & contact
+
+Questions about the PIN for your Urban? Message **bl4ckf1sh_7** on Discord — happy to help
+owners confirm the ID shown on their screen, check their MPU version, and look up the PIN.
+
+Scope note: the table covers the 2026 Urban platform (SWI227), verified on the R33-era
+codebook (`SWI227-29176-1100R33`, FICM `RGL8.1.1_20260306`). If MG ships a new codebook in a
+future update, PINs change — include your MPU software version (Settings → System) when asking.
+Owners only, please — this exists so people can diagnose their own cars.
+
 ## License
 
 MIT for the code. The algorithm and PIN table are documented for owner
