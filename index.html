@@ -37,13 +37,18 @@
   .coffee-top { display:inline-block; background:#FFDD00; color:#141414; padding:.3rem .9rem;
                 border-radius:999px; font-weight:700; font-size:.9rem; text-decoration:none; }
   .coffee-top:hover { filter:brightness(1.05); }
+  .gh-top { display:inline-block; background:#16202b; color:var(--txt); border:1px solid var(--line);
+            padding:.3rem .9rem; border-radius:999px; font-weight:600; font-size:.9rem; text-decoration:none; }
+  .gh-top:hover { border-color:var(--acc); color:var(--acc); }
 </style>
 </head>
 <body>
 <main>
   <p class="dim">Tech Potatoes · community research · not affiliated with MG / SAIC</p>
   <h1>MG4 EV Urban — <span class="accent">Engineering Mode PIN Lookup</span></h1>
-  <p style="margin:.5rem 0 .2rem"><a class="coffee-top" href="https://buymeacoffee.com/techpotato3" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+  <p style="margin:.5rem 0 .2rem">
+     <a class="gh-top" href="https://github.com/techpotatoes/mg4-urban-devmode" target="_blank" rel="noopener">⭐ GitHub — source & how-to</a>
+     <a class="coffee-top" href="https://buymeacoffee.com/techpotato3" target="_blank" rel="noopener">☕ Buy me a coffee</a>
      <span class="dim" style="font-size:.85rem">— if this saved you a dealer trip</span></p>
   <p class="dim">2026 MG4 EV Urban (SWI227). Everything runs <b>locally in your browser</b> — your
   CodeBook.db and the decrypted PINs never leave this page. Use only on a vehicle you own.</p>
@@ -128,7 +133,7 @@ unzip engineermodeservice_ah4em_euuk_P.apk assets/CodeBook.db</pre></li>
   (Settings → System). Owners only, please. ☕ If this saved you a dealer trip,
   <a href="https://buymeacoffee.com/techpotato3" target="_blank" rel="noopener">buy me a coffee</a>.</p>
 
-  <footer>Built from community research · 2026 · The PINs decrypted here are static per firmware
+  <footer>Built from community research · 2026 · source: <a href="https://github.com/techpotatoes/mg4-urban-devmode">github.com/techpotatoes/mg4-urban-devmode</a> · The PINs decrypted here are static per firmware
   generation and were verified 1000/1000 against the vehicle's own <code>checkPin</code> implementation.</footer>
 </main>
 
