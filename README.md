@@ -126,6 +126,8 @@ codebook (`SWI227-29176-1100R33`, FICM `RGL8.1.1_20260306`). If MG ships a new c
 future update, PINs change — include your MPU software version (Settings → System) when asking.
 Owners only, please — this exists so people can diagnose their own cars.
 
+If this saved you a dealer trip, ☕ [buy me a coffee](https://buymeacoffee.com/techpotato3).
+
 ## License
 
 MIT for the code. The algorithm and PIN table are documented for owner
