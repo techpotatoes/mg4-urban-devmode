@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MG4 EV Urban — Engineering Mode PIN Lookup</title>
+<style>
+  :root { --bg:#0b0f14; --card:#121821; --line:#1f2a37; --txt:#dbe4ee; --dim:#8b98a8; --acc:#4ade80; --warn:#fbbf24; --err:#f87171; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:24px 18px 64px; }
+  h1 { font-size:1.35rem; margin:.2rem 0; }
+  h1 .accent { color:var(--acc); }
+  h2 { font-size:1.05rem; margin:2rem 0 .6rem; color:var(--acc); text-transform:uppercase; letter-spacing:.06em; }
+  p, li { color:var(--txt); }
+  .dim { color:var(--dim); font-size:.92rem; }
+  code { background:#0e141b; border:1px solid var(--line); padding:.1rem .35rem; border-radius:5px; font-size:.9em; word-break:break-all; }
+  #drop { border:2px dashed var(--line); border-radius:14px; padding:34px 18px; text-align:center; cursor:pointer; transition:.15s; margin:1rem 0; }
+  #drop.hover { border-color:var(--acc); background:#0f1a14; }
+  #drop.ok { border-color:var(--acc); }
+  input[type=text] { background:#0e141b; border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:.55rem .8rem; font-size:1rem; width:180px; }
+  button { background:var(--acc); color:#06210f; border:none; border-radius:8px; padding:.5rem .9rem; font-weight:600; cursor:pointer; }
+  .row { display:flex; gap:.8rem; align-items:center; flex-wrap:wrap; }
+  #pinbox { font-size:1.6rem; letter-spacing:.12em; background:#0e141b; border:1px solid var(--acc); border-radius:10px; padding:.6rem 1rem; user-select:all; }
+  #tblwrap { max-height:420px; overflow:auto; border:1px solid var(--line); border-radius:10px; margin-top:1rem; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  th, td { text-align:left; padding:.35rem .8rem; border-bottom:1px solid var(--line); }
+  th { color:var(--dim); position:sticky; top:0; background:var(--card); }
+  tr:hover td { background:#16202b; }
+  .warn { border:1px solid #7a5c12; background:#1c1a0e; border-radius:10px; padding:.9rem 1rem; margin:1rem 0; }
+  .warn b { color:var(--warn); }
+  ol li { margin:.4rem 0; }
+  details summary { cursor:pointer; color:var(--acc); }
+  pre { background:#0e141b; border:1px solid var(--line); border-radius:8px; padding:.8rem; overflow:auto; font-size:.85rem; }
+  footer { margin-top:3rem; color:var(--dim); font-size:.85rem; border-top:1px solid var(--line); padding-top:1rem; }
+  a { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <p class="dim">Tech Potatoes · community research · not affiliated with MG / SAIC</p>
+  <h1>MG4 EV Urban — <span class="accent">Engineering Mode PIN Lookup</span></h1>
+  <p class="dim">2026 MG4 EV Urban (SWI227). Everything runs <b>locally in your browser</b> — your
+  CodeBook.db and the decrypted PINs never leave this page. Use only on a vehicle you own.</p>
+
+  <h2>1 · Load your CodeBook.db</h2>
+  <div id="drop">
+    <div style="font-size:2rem">⬇</div>
+    <div><b>Drop <code>CodeBook.db</code> here</b> or click to choose the file</div>
+    <div class="dim" style="margin-top:.4rem">from <code>engineermodeservice.apk → assets/</code> — see how-to below</div>
+    <input type="file" id="file" accept=".db" hidden>
+  </div>
+  <p id="status" class="dim">Waiting for file…</p>
+
+  <div id="lookup" hidden>
+    <h2>2 · Look up the PIN</h2>
+    <p class="dim">Enter the ID number shown in the password dialog on your car's screen.</p>
+    <div class="row">
+      <input type="text" id="idbox" placeholder="ID (1–1000)" inputmode="numeric" autocomplete="off">
+      <button id="go">Get PIN</button>
+      <span id="pinbox" hidden></span>
+      <button id="copy" hidden>Copy</button>
+    </div>
+    <p id="pinmsg" class="dim"></p>
+    <p><label><input type="checkbox" id="showall"> show full table</label></p>
+    <div id="tblwrap" hidden>
+      <table id="tbl"><thead><tr><th>ID</th><th>PIN</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <h2>How to get your CodeBook.db</h2>
+  <p>The file lives inside the engineering-mode app of every 2026 MG4 Urban:
+  <code>/system/priv-app/engineermodeservice_ah4em_euuk_P/engineermodeservice_ah4em_euuk_P.apk → assets/CodeBook.db</code>.
+  Any of these routes works — pick one:</p>
+  <ol>
+    <li><b>From your own car (ADB, no root needed).</b> Unlock engineering mode with your PIN, enable the
+    ADB toggle, connect a computer to the <b>right-hand</b> USB port, accept the RSA prompt on the car screen, then:
+      <pre>adb pull /system/priv-app/engineermodeservice_ah4em_euuk_P/engineermodeservice_ah4em_euuk_P.apk
+unzip engineermodeservice_ah4em_euuk_P.apk assets/CodeBook.db</pre></li>
+    <li><b>From the public firmware share.</b> The mg4-forum.de community hosts the official update packages
+    ("DIY Update MG4 Urban" thread). Grab the <code>AH4EM X1 High.7z</code>, run
+    <code>payload-dumper-go</code> on the inner <code>payload.bin</code>, extract <code>system.img</code>,
+    then read the APK from the ext4 image (e.g. with <code>debugfs</code>). CodeBook.db is the same in every car.</li>
+    <li><b>Ask another unlocked owner.</b> The file is identical across the platform — the PINs are static,
+    they don't rotate with time or serial.</li>
+  </ol>
+  <p class="dim">Verify you got the right file: it is a SQLite database, table <code>CODEBOOK(ID, CODE)</code>,
+  exactly 1000 rows, ~45 KB.</p>
+
+  <h2>The algorithm (how this works)</h2>
+  <details>
+    <summary>Reversed from <code>SystemSettingsManager.checkPin</code> + <code>SecureUtil</code> (decompiled)</summary>
+    <p>The dialog shows a random ID (1–1000). The car checks your typed PIN against
+    <code>CodeBook.db → CODEBOOK.CODE[ID]</code>:</p>
+    <pre>CODE[ID] = base64url( AES-128-CBC-PKCS5(
+           key = base64("U2EyMDIxaWMxMXNBMDJpYw==") = "Sa2021ic11sA02ic",
+           iv  = [32,33,17,2, 32,33,17,2, 32,33,17,2, 32,33,17,2],
+           plain = reverse("AES" + PIN) ) )</pre>
+    <p>The key and IV are hardcoded in the app, the codebook ships inside the same APK, and the
+    "serial" in the dialog is just the row ID. Everything needed to verify a PIN is on the car —
+    no server, no time factor, no per-vehicle secret. Non-user builds additionally accept the
+    universal PIN <code>!Saic1234</code>. Applies to the 2026 MG4 Urban platform (SWI227);
+    older MG4s use a different scheme entirely.</p>
+  </details>
+
+  <div class="warn">
+    <b>⚠ Read before using any of this on a car:</b>
+    <ul style="margin:.4rem 0 .2rem 1.2rem">
+      <li>Use only on a vehicle <b>you own</b>. This is published for owner diagnostics and interoperability research.</li>
+      <li>Inside engineering mode, <b>never touch “Factory Reset” or the USB upgrade menus</b> — a bad USB
+      stick or wrong image can freeze the head unit (recovery = disconnect the 12 V battery).</li>
+      <li>Wrong PIN attempts count toward a lockout (<code>EngModeAuthFailCount</code> / <code>AuthLockTime</code>).
+      The PINs here are exact — one entry is enough.</li>
+      <li>Updating the car with an official MG package replaces the head-unit software wholesale — any
+      local modification to system apps is gone afterwards.</li>
+      <li>Not affiliated with MG Motor / SAIC. Trademarks belong to their owners. No warranty.</li>
+    </ul>
+  </div>
+
+  <footer>Built from community research · 2026 · The PINs decrypted here are static per firmware
+  generation and were verified 1000/1000 against the vehicle's own <code>checkPin</code> implementation.</footer>
+</main>
+
+<script type="module">
+import { parseCodebook, decryptAll } from "./assets/dbparse.js";
+
+const drop = document.getElementById("drop");
+const file = document.getElementById("file");
+const status = document.getElementById("status");
+const lookup = document.getElementById("lookup");
+const idbox = document.getElementById("idbox");
+const pinbox = document.getElementById("pinbox");
+const pinmsg = document.getElementById("pinmsg");
+const copyBtn = document.getElementById("copy");
+const showall = document.getElementById("showall");
+const tblwrap = document.getElementById("tblwrap");
+const tblBody = document.querySelector("#tbl tbody");
+
+let PINS = null;
+
+drop.addEventListener("click", () => file.click());
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("hover"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("hover"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("hover"); handle(e.dataTransfer.files[0]); });
+file.addEventListener("change", () => handle(file.files[0]));
+
+async function handle(f) {
+  if (!f) return;
+  status.textContent = "Parsing " + f.name + " (" + (f.size/1024).toFixed(0) + " KB)…";
+  try {
+    const buf = await f.arrayBuffer();
+    const cb = parseCodebook(buf);
+    const n = Object.keys(cb).length;
+    status.textContent = "Decrypting " + n + " entries…";
+    PINS = await decryptAll(cb);
+    status.innerHTML = "<span style='color:var(--acc)'>✔ " + Object.keys(PINS).length +
+      " PINs decrypted — your file never left this page.</span>";
+    drop.classList.add("ok");
+    lookup.hidden = false;
+    idbox.focus();
+  } catch (err) {
+    status.innerHTML = "<span style='color:var(--err)'>✖ " + (err.message || err) +
+      " — is this really the CodeBook.db from engineermodeservice.apk (SQLite, 1000 rows)?</span>";
+  }
+}
+
+function show() {
+  const id = idbox.value.trim();
+  pinbox.hidden = true; copyBtn.hidden = true; pinmsg.textContent = "";
+  if (!PINS || !id) return;
+  const pin = PINS[id];
+  if (pin === undefined) { pinmsg.textContent = "No entry for ID " + id + " (valid range 1–1000)."; return; }
+  pinbox.textContent = pin;
+  pinbox.hidden = false; copyBtn.hidden = false;
+}
+document.getElementById("go").addEventListener("click", show);
+idbox.addEventListener("input", show);
+idbox.addEventListener("keydown", e => { if (e.key === "Enter") show(); });
+copyBtn.addEventListener("click", async () => { try { await navigator.clipboard.writeText(pinbox.textContent); copyBtn.textContent = "Copied"; setTimeout(()=>copyBtn.textContent="Copy", 1200); } catch {} });
+
+showall.addEventListener("change", () => {
+  tblwrap.hidden = !showall.checked;
+  if (showall.checked && !tblBody.childElementCount && PINS) {
+    for (const [id, pin] of Object.entries(PINS)) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + id + "</td><td><code>" + pin + "</code></td>";
+      tblBody.appendChild(tr);
+    }
+  }
+});
+</script>
+</body>
+</html>
