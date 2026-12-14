@@ -1,5 +1,7 @@
 # MG4 Urban — Engineering Mode PIN Lookup
 
+> ☕ [Buy me a coffee](https://buymeacoffee.com/techpotato3) · [Live calculator](https://techpotatoes.github.io/mg4-urban-devmode/)
+
 A fully client-side PIN lookup for the **2026 MG4 EV Urban** ("SWI227" platform)
 engineering-mode password dialog. You supply the `CodeBook.db` from your own car,
 the page decrypts all 1000 PINs **locally in your browser** — nothing is uploaded,
